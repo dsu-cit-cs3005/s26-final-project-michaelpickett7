@@ -1,15 +1,29 @@
 # Compiler
 CXX = g++
-CXXFLAGS = -std=c++20 -Wall -Wextra -pedantic
+CXXFLAGS = -std=c++20 -Wall -Wextra -pedantic -I.
+PICFLAGS = -fPIC
 
-# Targets
-all: test_robot
+# Files
+MAIN = test_robot
+
+# Robot sources
+ROBOT_SRCS = $(wildcard robots/Robot_*.cpp)
+ROBOT_LIBS = $(ROBOT_SRCS:.cpp=.so)
+
+# Default target
+all: $(MAIN) robots
 
 RobotBase.o: RobotBase.cpp RobotBase.h
-	$(CXX) $(CXXFLAGS) -c RobotBase.cpp
+	$(CXX) $(CXXFLAGS) $(PICFLAGS) -c RobotBase.cpp
 
-test_robot: test_robot.cpp RobotBase.o
-	$(CXX) $(CXXFLAGS) test_robot.cpp RobotBase.o -ldl -o test_robot
+$(MAIN): test_robot.cpp RobotBase.o
+	$(CXX) $(CXXFLAGS) test_robot.cpp RobotBase.o -ldl -o $(MAIN)
+
+robots: $(ROBOT_LIBS)
+
+robots/%.so: robots/%.cpp RobotBase.o
+	$(CXX) $(CXXFLAGS) $(PICFLAGS) -shared $< RobotBase.o -o $@
 
 clean:
-	rm -f *.o test_robot *.so
+	rm -f *.o $(MAIN) robots/*.so
+	
